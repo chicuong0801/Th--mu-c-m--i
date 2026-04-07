@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Yến ❤️ - Dành cho em</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(145deg, #ff9a9e 0%, #fad0c4 50%, #fad0c4 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: 'Segoe UI', 'Quicksand', system-ui, -apple-system, 'Pacifico', cursive;
+    position: relative;
+}
+
+/* Khung chính chứa vòng tròn tim */
+.container {
+    position: relative;
+    width: 380px;
+    height: 380px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+}
+
+/* Chữ Yến ở giữa - nổi bật hơn */
+.center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 58px;
+    font-weight: bold;
+    color: #e91e63;
+    text-shadow: 0 0 15px #fff, 0 0 30px #ffb6c1, 2px 2px 8px rgba(0,0,0,0.1);
+    z-index: 20;
+    background: rgba(255,255,240,0.3);
+    backdrop-filter: blur(6px);
+    padding: 12px 24px;
+    border-radius: 80px;
+    white-space: nowrap;
+    letter-spacing: 4px;
+    animation: gentlePulse 2.2s infinite ease-in-out;
+    font-family: 'Segoe UI', 'Pacifico', cursive;
+}
+
+@keyframes gentlePulse {
+    0% { transform: translate(-50%, -50%) scale(1); text-shadow: 0 0 10px white; }
+    50% { transform: translate(-50%, -50%) scale(1.05); text-shadow: 0 0 25px #ff99aa, 0 0 8px white; }
+    100% { transform: translate(-50%, -50%) scale(1); text-shadow: 0 0 10px white; }
+}
+
+/* Vòng tròn quay */
+.circle {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    animation: rotateCircle 14s linear infinite;
+}
+
+@keyframes rotateCircle {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Trái tim */
+.heart {
+    width: 30px;
+    height: 30px;
+    background: #ff2e5c;
+    position: absolute;
+    transform: rotate(-45deg);
+    box-shadow: 0 0 12px #ff4d6d, 0 0 20px #ff99aa;
+    transition: all 0.2s ease;
+}
+
+.heart::before,
+.heart::after {
+    content: "";
+    width: 30px;
+    height: 30px;
+    background: #ff2e5c;
+    border-radius: 50%;
+    position: absolute;
+    box-shadow: inherit;
+}
+
+.heart::before {
+    top: -15px;
+    left: 0;
+}
+
+.heart::after {
+    left: 15px;
+    top: 0;
+}
+
+/* Vị trí quỹ đạo tròn: bán kính 140px (tổng width 380 -> bán kính quỹ đạo ~140-150) */
+.item {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: 0px 0px; /* sẽ được gán lại bằng translate trong style */
+    width: 0;
+    height: 0;
+}
+
+/* Mỗi item sẽ được đặt translate(-50%, -50%) + rotate + translateX(bán kính) 
+   nhưng cách viết inline đơn giản hơn: ta sẽ dùng left/ top bằng cách khác.
+   Cách sửa: thay vì transform-origin: -140px (không chuẩn), dùng:
+   .item { transform-origin: 140px 0; } nhưng phải đồng bộ.
+   Tối ưu: dùng CSS variables hoặc dùng position absolute đặt trực tiếp.
+   Tôi sẽ viết lại style inline chuẩn: */
+   
+/* Cách dễ nhất: tạo 8 vị trí trái tim bằng tọa độ cực đã tính sẵn */
+/* Để đẹp, tôi sẽ dùng JS nhẹ hoặc set sẵn CSS class? 
+   Nhưng vì yêu cầu chỉ sửa HTML/CSS hiện tại, tôi sẽ sửa lại cấu trúc item chuẩn */
+   
+/* Giải pháp: định nghĩa sẵn các class quay, mỗi tim sẽ được đặt ở vị trí xác định bằng 
+   top/left dựa trên vòng tròn bán kính 140px. */
+   
+/* Để vòng tròn tim xoay đẹp, tôi sẽ dùng cách: mỗi tim nằm trong 1 div.orbit-item được xoay,
+   và bản thân tim lại xoay ngược để luôn hướng vào tâm? Hoặc để tim hướng ra ngoài cũng được.
+   Tối giản và dễ hiểu: Đặt tim theo tọa độ cố định trong vòng tròn 380px, 
+   và xoay cả vòng tròn cha. */
+   
+/* Cụ thể: bán kính quỹ đạo = 140px, tâm container là (190,190)
+   Tọa độ các điểm cách tâm 140px:
+   0°: (330,190) -> top:190-?  Thực tế top: 190-140? Không, 190+140*sin(0) = 190, left:190+140*cos(0)=330
+   Dùng position absolute cho từng tim. Và để tim tự xoay theo vòng, không cần transform-origin phức tạp */
+   
+/* Tôi sẽ viết lại phần .circle và .item, bỏ transform-origin lỗi, thay bằng tọa độ cụ thể + xoay vòng tròn cha */
+/* Nhưng để giữ cấu trúc đơn giản, tôi sẽ tạo 8 div tim với class fixed-orbit */
+   
+.fixed-orbit {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    top: 50%;
+    left: 50%;
+    margin-left: -15px;
+    margin-top: -15px;
+    /* sẽ dùng biến --angle để đặt vị trí */
+}
+
+/* Cách mới: dùng JS để đặt vị trí? Nhưng tôi muốn thuần CSS, không thay đổi lớn code gốc.
+   Tôi sẽ viết trực tiếp style cho từng tim theo góc */
+   
+/* Vì đã có sẵn .item trong .circle, tôi sửa lại cách hoạt động:
+   .item có position absolute, top:50%; left:50%;, dùng transform: rotate(deg) translateX(140px);
+   và .heart nên xoay ngược để hướng đẹp? Không cần, tim xoay theo vòng cũng vui mắt.
+   Nhưng lỗi transform-origin -140px trước đó sai. Sửa lại đúng: */
+   
+/* Reset .item, .heart và thêm style mới */
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="center">Yến 💖</div>
+    
+    <!-- Vòng tròn quay chứa các tim được đặt theo tọa độ tròn -->
+    <div class="circle" id="rotatingCircle">
+        <!-- 8 trái tim, mỗi tim được đặt bằng cách xoay và dịch chuyển chuẩn -->
+        <div class="orbit-item" style="transform: rotate(0deg) translateX(150px);"><div class="heart"></div></div>
+        <div class="orbit-item" style="transform: rotate(45deg) translateX(150px);"><div class="heart"></div></div>
+        <div class="orbit-item" style="transform: rotate(90deg) translateX(150px);"><div class="heart"></div></div>
+        <div class="orbit-item" style="transform: rotate(135deg) translateX(150px);"><div class="heart"></div></div>
+        <div class="orbit-item" style="transform: rotate(180deg) translateX(150px);"><div class="heart"></div></div>
+        <div class="orbit-item" style="transform: rotate(225deg) translateX(150px);"><div class="heart"></div></div>
+        <div class="orbit-item" style="transform: rotate(270deg) translateX(150px);"><div class="heart"></div></div>
+        <div class="orbit-item" style="transform: rotate(315deg) translateX(150px);"><div class="heart"></div></div>
+    </div>
+</div>
+
+<!-- Thêm nhiều ngôi sao lấp lánh -->
+<div class="star" style="top:8%; left:15%; width:4px; height:4px;"></div>
+<div class="star" style="top:20%; left:88%; width:3px; height:3px; animation-duration: 1.2s;"></div>
+<div class="star" style="top:65%; left:5%; width:5px; height:5px; animation-duration: 1.8s;"></div>
+<div class="star" style="top:85%; left:80%; width:3px; height:3px;"></div>
+<div class="star" style="top:45%; left:92%; width:4px; height:4px; animation-duration: 1.5s;"></div>
+<div class="star" style="top:15%; left:45%; width:2px; height:2px;"></div>
+<div class="star" style="top:75%; left:55%; width:3px; height:3px; animation-duration: 1s;"></div>
+<div class="star" style="top:92%; left:30%; width:4px; height:4px;"></div>
+<div class="star" style="top:50%; left:10%; width:3px; height:3px;"></div>
+
+<style>
+/* Bổ sung style đầy đủ và sửa lỗi */
+body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle at 30% 10%, #ffb7c5, #ff9eb5, #ff7a9e);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.container {
+    position: relative;
+    width: 380px;
+    height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.center {
+    position: absolute;
+    font-size: 56px;
+    font-weight: 600;
+    color: #ff2a5e;
+    background: rgba(255, 248, 245, 0.75);
+    backdrop-filter: blur(10px);
+    padding: 10px 28px;
+    border-radius: 100px;
+    white-space: nowrap;
+    z-index: 30;
+    box-shadow: 0 8px 25px rgba(255, 80, 120, 0.3);
+    font-family: 'Segoe UI', 'Pacifico', 'Quicksand', cursive;
+    letter-spacing: 2px;
+    border: 1px solid rgba(255,255,200,0.5);
+    animation: glowPulse 2s infinite alternate;
+}
+
+@keyframes glowPulse {
+    0% { text-shadow: 0 0 5px #ffb7c5; box-shadow: 0 0 12px rgba(255,80,120,0.3); transform: translate(-50%, -50%) scale(1);}
+    100% { text-shadow: 0 0 20px #ff3366, 0 0 8px white; box-shadow: 0 0 28px #ff4d6d; transform: translate(-50%, -50%) scale(1.02);}
+}
+
+/* Vòng tròn quay chứa các tim */
+.circle {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    animation: spinCircle 12s linear infinite;
+}
+
+@keyframes spinCircle {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Mỗi điểm trên quỹ đạo */
+.orbit-item {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    transform-origin: 0px 0px;
+    /* transform được set inline: rotate(..) translateX(150px) */
+}
+
+/* Trái tim đẹp hơn */
+.heart {
+    width: 32px;
+    height: 32px;
+    background: #ff3366;
+    position: absolute;
+    transform: rotate(-45deg);
+    box-shadow: 0 0 12px #ff6699, 0 0 20px #ffb3c6;
+    transition: transform 0.2s;
+    top: -16px;
+    left: -16px;
+    cursor: default;
+}
+
+.heart::before,
+.heart::after {
+    content: "";
+    width: 32px;
+    height: 32px;
+    background: #ff3366;
+    border-radius: 50%;
+    position: absolute;
+}
+
+.heart::before {
+    top: -16px;
+    left: 0;
+}
+
+.heart::after {
+    left: 16px;
+    top: 0;
+}
+
+/* Hiệu ứng lấp lánh cho tim khi hover (optional) */
+.orbit-item:hover .heart {
+    background: #ff5c8a;
+    transform: rotate(-45deg) scale(1.2);
+    transition: 0.2s;
+    box-shadow: 0 0 20px #ff99bb, 0 0 30px #ff4d6d;
+}
+
+/* Sao lấp lánh */
+.star {
+    position: absolute;
+    background: #fffbe3;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #fff9c4, 0 0 4px #ffdd99;
+    animation: starTwinkle 2.2s infinite alternate ease-in-out;
+    pointer-events: none;
+}
+
+@keyframes starTwinkle {
+    0% { opacity: 0.2; transform: scale(0.8); background: #fff5cc; }
+    100% { opacity: 1; transform: scale(1.2); background: #ffffdd; box-shadow: 0 0 10px #ffd966; }
+}
+
+/* Tạo hiệu ứng mưa tim nhẹ nền? Không cần, nhưng thêm sparkle */
+/* Thêm vài cánh hoa đào nhỏ bay? Tùy chọn tăng độ lãng mạn */
+.floating-petal {
+    position: absolute;
+    background: #ffb7c5;
+    width: 8px;
+    height: 8px;
+    border-radius: 80% 0 80% 0;
+    opacity: 0.6;
+    animation: floatPetal 8s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes floatPetal {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0.4; }
+    100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+}
+
+/* Responsive nhẹ */
+@media (max-width: 500px) {
+    .container { width: 300px; height: 300px; }
+    .center { font-size: 42px; padding: 6px 18px; white-space: nowrap; }
+    .orbit-item { transform-origin: 0px 0px; }
+    .orbit-item[style*="translateX(150px)"] { transform: rotate(var(--r)) translateX(120px); }
+    /* override inline style cho mobile? không cần chi tiết quá */
+    .heart { width: 26px; height: 26px; }
+    .heart::before, .heart::after { width: 26px; height: 26px; }
+    .heart::before { top: -13px; }
+    .heart::after { left: 13px; }
+}
+</style>
+
+<script>
+// Tự động điều chỉnh bán kính quỹ đạo phù hợp với kích thước màn hình (tuỳ chọn làm đẹp)
+// Không bắt buộc, nhưng giúp các tim luôn cách đều chữ Yến
+(function adjustOrbit() {
+    const container = document.querySelector('.container');
+    const items = document.querySelectorAll('.orbit-item');
+    const baseRadius = 150; // px
+    
+    function updateRadius() {
+        if (!container) return;
+        const containerWidth = container.offsetWidth;
+        // Nếu container nhỏ hơn 380, giảm bán kính tỉ lệ
+        let newRadius = baseRadius;
+        if (containerWidth < 380) {
+            newRadius = Math.max(90, baseRadius * (containerWidth / 380));
+        }
+        // Cập nhật lại transform cho từng item
+        const angles = [0, 45, 90, 135, 180, 225, 270, 315];
+        items.forEach((item, idx) => {
+            if (idx < angles.length) {
+                item.style.transform = `rotate(${angles[idx]}deg) translateX(${newRadius}px)`;
+            }
+        });
+    }
+    
+    // Theo dõi resize nhẹ nhàng
+    window.addEventListener('resize', () => { setTimeout(updateRadius, 50); });
+    updateRadius();
+})();
+
+// Tạo thêm hiệu ứng trái tim bay nhẹ xung quanh (tăng phần mộng mơ)
+function createFloatingHeart() {
+    const heartDiv = document.createElement('div');
+    heartDiv.innerHTML = '❤️';
+    heartDiv.style.position = 'absolute';
+    heartDiv.style.fontSize = (Math.random() * 18 + 12) + 'px';
+    heartDiv.style.left = Math.random() * 100 + '%';
+    heartDiv.style.bottom = '-30px';
+    heartDiv.style.opacity = Math.random() * 0.6 + 0.2;
+    heartDiv.style.pointerEvents = 'none';
+    heartDiv.style.zIndex = '999';
+    heartDiv.style.filter = 'drop-shadow(0 0 4px #ff99aa)';
+    heartDiv.style.animation = `floatHeart ${Math.random() * 5 + 4}s linear forwards`;
+    document.body.appendChild(heartDiv);
+    
+    setTimeout(() => {
+        heartDiv.remove();
+    }, 8000);
+}
+
+// Thêm style cho tim bay
+const styleSheet = document.createElement("style");
+styleSheet.textContent = `
+    @keyframes floatHeart {
+        0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+        100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+    }
+`;
+document.head.appendChild(styleSheet);
+
+// Tạo vài trái tim bay lúc đầu và lặp lại
+setInterval(() => {
+    if (document.visibilityState === 'visible') {
+        createFloatingHeart();
+    }
+}, 1800);
+for(let i=0;i<5;i++) setTimeout(createFloatingHeart, i*300);
+</script>
+
+</body>
+</html>
